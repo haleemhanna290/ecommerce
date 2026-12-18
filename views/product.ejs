@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Products | CARTLOOP</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <h2>CARTLOOP</h2>
+
+        <div>
+            <a href="/">Home</a>
+            <a href="/products">Products</a>
+            <a href="/login">Login</a>
+            <a href="/cart">Cart</a>
+            <a href="/orders/my-orders">My Orders</a>
+        </div>
+    </nav>
+
+    <h1>Our Products</h1>
+
+    <!-- Search, Filter and Sort -->
+    <section class="product-filter-section">
+
+        <form action="/products" method="GET" class="product-filter-form">
+
+            <input
+                type="text"
+                name="search"
+                placeholder="Search products..."
+                value="<%= search %>"
+            >
+
+            <select name="category">
+                <option value="">All Categories</option>
+
+                <option value="Electronics"
+                    <%= category === 'Electronics' ? 'selected' : '' %>>
+                    Electronics
+                </option>
+
+                <option value="Fashion"
+                    <%= category === 'Fashion' ? 'selected' : '' %>>
+                    Fashion
+                </option>
+
+                <option value="Accessories"
+                    <%= category === 'Accessories' ? 'selected' : '' %>>
+                    Accessories
+                </option>
+                <option value="Footwear"
+                    <%= category === 'Footwear' ? 'selected' : '' %>>
+                    Footwear
+                </option>
+                <option value="Home"
+                    <%= category === 'Home' ? 'selected' : '' %>>
+                    Home
+                </option>
+                <option value="Bags"
+                    <%= category === 'Bags' ? 'selected' : '' %>>
+                    Bags
+                </option>
+            </select>
+
+            <select name="sort">
+                <option value="">Default Sorting</option>
+
+                <option value="low-high"
+                    <%= sort === 'low-high' ? 'selected' : '' %>>
+                    Price: Low to High
+                </option>
+
+                <option value="high-low"
+                    <%= sort === 'high-low' ? 'selected' : '' %>>
+                    Price: High to Low
+                </option>
+
+                <option value="newest"
+                    <%= sort === 'newest' ? 'selected' : '' %>>
+                    Newest First
+                </option>
+            </select>
+
+            <button type="submit">Apply Filters</button>
+
+            <a href="/products" class="clear-filter-btn">
+                Clear Filters
+            </a>
+
+        </form>
+
+    </section>
+
+    <!-- Product Listing -->
+    <div class="product-list">
+
+        <% if (products.length > 0) { %>
+
+            <% products.forEach(product => { %>
+
+                <div class="product-card">
+
+                    <img
+                        src="<%= product.image %>"
+                        alt="<%= product.name %>"
+                    >
+
+                    <h3><%= product.name %></h3>
+
+                    <p>₹<%= product.price %></p>
+
+                    <form
+                        action="/cart/add/<%= product._id %>"
+                        method="POST"
+                    >
+                        <button type="submit">
+                            Add to Cart
+                        </button>
+                    </form>
+
+                    <a
+                        href="/product/<%= product._id %>"
+                        class="btn"
+                    >
+                        View Product
+                    </a>
+
+                </div>
+
+            <% }) %>
+
+        <% } else { %>
+
+            <div class="no-products">
+                <h2>No Products Found!</h2>
+                <p>Try another search or category.</p>
+                <a href="/products">View All Products</a>
+            </div>
+
+        <% } %>
+
+    </div>
+
+    <a href="/">Back to Home</a>
+
+</body>
+</html>

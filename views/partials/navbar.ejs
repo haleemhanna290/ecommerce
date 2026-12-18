@@ -1,0 +1,14 @@
+<% if (userName) { %>
+
+    <span>Welcome, <%= userName %></span>
+
+    <form action="/logout" method="POST">
+        <button type="submit">Logout</button>
+    </form>
+
+<% } else { %>
+
+    <a href="/login">Login</a>
+    <a href="/register">Register</a>
+
+<% } %>

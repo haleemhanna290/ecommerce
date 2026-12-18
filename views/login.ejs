@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | CARTLOOP</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="auth-page">
+    <main class="auth-shell">
+        <section class="auth-card">
+            <a class="auth-brand" href="/" aria-label="CARTLOOP home">CARTLOOP</a>
+
+            <div class="auth-heading">
+                <p class="auth-eyebrow">Welcome back</p>
+                <h1>Sign in to your account</h1>
+            </div>
+
+            <% if (typeof error !== 'undefined' && error) { %>
+                <p class="auth-error" role="alert"><%= error %></p>
+            <% } %>
+
+            <form class="auth-form" action="/login" method="POST">
+                <label for="login-email">
+                    Email address
+                    <input id="login-email" type="email" name="email" value="<%= email || '' %>" placeholder="you@example.com" autocomplete="email" required>
+                </label>
+
+                <label for="login-password">
+                    Password
+                    <input id="login-password" type="password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
+                </label>
+
+                <button type="submit">Sign in</button>
+            </form>
+
+            <p class="auth-switch">New to CARTLOOP? <a href="/register">Create an account</a></p>
+        </section>
+
+        <aside class="auth-art auth-art-login" aria-hidden="true">
+            <div>
+                <span>Curated essentials</span>
+                <p>Good finds, thoughtfully selected.</p>
+            </div>
+        </aside>
+    </main>
+</body>
+</html>

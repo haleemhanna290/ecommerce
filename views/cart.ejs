@@ -1,0 +1,299 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Cart | CARTLOOP</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body class="cart-page">
+
+    <!-- NAVIGATION BAR -->
+    <nav class="cart-navbar">
+
+        <a href="/products" class="logo">
+            CART<span>LOOP</span>
+        </a>
+
+        <a href="/products" class="nav-link">
+            Continue Shopping
+        </a>
+
+    </nav>
+
+
+    <!-- MAIN CART CONTAINER -->
+    <main class="cart-container">
+
+        <!-- PAGE HEADING -->
+        <div class="cart-heading">
+
+            <p class="cart-subtitle">YOUR SHOPPING BAG</p>
+
+            <h1>My Shopping Cart</h1>
+
+            <% if (cart && cart.items.length > 0) { %>
+
+                <p class="item-count">
+                    <%= cart.items.length %> product(s) in your cart
+                </p>
+
+            <% } %>
+
+        </div>
+
+
+        <!-- EMPTY CART -->
+        <% if (!cart || cart.items.length === 0) { %>
+
+            <div class="empty-cart">
+
+                <div class="empty-icon">🛒</div>
+
+                <h2>Your cart is empty!</h2>
+
+                <p>
+                    Looks like you haven't added anything yet.
+                    Start shopping to discover our products.
+                </p>
+
+                <a href="/products" class="shop-btn">
+                    Start Shopping
+                </a>
+
+            </div>
+
+
+        <!-- CART WITH PRODUCTS -->
+        <% } else { %>
+
+            <div class="cart-layout">
+
+
+                <!-- PRODUCT LIST -->
+                <section class="cart-items">
+
+                    <% cart.items.forEach(item => { %>
+
+                        <% if (item.product) { %>
+
+                            <div class="cart-card">
+
+
+                                <!-- PRODUCT IMAGE -->
+                                <div class="product-image">
+
+                                    <img
+                                        src="<%= item.product.image || 'https://placehold.co/300x300?text=Product' %>"
+                                        alt="<%= item.product.name %>"
+                                    >
+
+                                </div>
+
+
+                                <!-- PRODUCT DETAILS -->
+                                <div class="product-details">
+
+                                    <span class="product-category">
+                                        <%= item.product.category || 'CARTLOOP Product' %>
+                                    </span>
+
+                                    <h3>
+                                        <%= item.product.name %>
+                                    </h3>
+
+                                    <% if (Number(item.product.stock || 0) < Number(item.quantity)) { %>
+                                        <p class="cart-stock-warning" role="alert">
+                                            Out of stock or only <%= item.product.stock || 0 %> available. Remove this item or lower its quantity.
+                                        </p>
+                                    <% } %>
+
+                                    <p class="product-description">
+                                        <%= item.product.description || 'Quality product from CARTLOOP' %>
+                                    </p>
+
+                                    <p class="product-price">
+                                        ₹<%= item.product.price %>
+                                    </p>
+
+
+                                    <!-- QUANTITY CONTROLS -->
+                                    <div class="quantity-controls">
+
+                                        <!-- DECREASE -->
+                                        <form
+                                            action="/cart/update/<%= item.product._id %>"
+                                            method="POST"
+                                        >
+
+                                            <input
+                                                type="hidden"
+                                                name="quantity"
+                                                value="<%= item.quantity - 1 %>"
+                                            >
+
+                                            <button
+                                                type="submit"
+                                                <%= item.quantity <= 1 ? 'disabled' : '' %>
+                                            >
+                                                −
+                                            </button>
+
+                                        </form>
+
+
+                                        <span>
+                                            <%= item.quantity %>
+                                        </span>
+
+
+                                        <!-- INCREASE -->
+                                        <form
+                                            action="/cart/update/<%= item.product._id %>"
+                                            method="POST"
+                                        >
+
+                                            <input
+                                                type="hidden"
+                                                name="quantity"
+                                                value="<%= item.quantity + 1 %>"
+                                            >
+
+                                            <button
+                                                type="submit"
+                                                <%= Number(item.quantity) >= Number(item.product.stock || 0) ? 'disabled' : '' %>
+                                            >
+                                                +
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+
+
+                                    <!-- REMOVE PRODUCT -->
+                                    <form
+                                        action="/cart/remove/<%= item.product._id %>"
+                                        method="POST"
+                                    >
+
+                                        <button
+                                            type="submit"
+                                            class="remove-btn"
+                                        >
+                                            Remove Item
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+
+                                <!-- PRODUCT SUBTOTAL -->
+                                <div class="product-subtotal">
+
+                                    <span>Subtotal</span>
+
+                                    <strong>
+                                        ₹<%= item.product.price * item.quantity %>
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+                        <% } %>
+
+                    <% }) %>
+
+                </section>
+
+
+
+                <!-- ORDER SUMMARY -->
+                <aside class="order-summary">
+
+                    <h2>Order Summary</h2>
+
+
+                    <div class="summary-row">
+
+                        <span>Subtotal</span>
+
+                        <span>₹<%= total %></span>
+
+                    </div>
+
+
+                    <div class="summary-row">
+
+                        <span>Delivery</span>
+
+                        <span>Free</span>
+
+                    </div>
+
+
+                    <hr>
+
+
+                    <div class="summary-total">
+
+                        <span>Grand Total</span>
+
+                        <strong>
+                            ₹<%= total %>
+                        </strong>
+
+                    </div>
+
+
+                    <!-- CHECKOUT BUTTON -->
+                    <% if (hasUnavailableItems) { %>
+                        <p class="cart-stock-warning" role="alert">
+                            Update or remove unavailable items before checkout.
+                        </p>
+                        <button type="button" class="checkout-btn" disabled>
+                            Checkout unavailable
+                        </button>
+                    <% } else { %>
+                        <a href="/checkout" class="checkout-btn">
+                            Proceed to Checkout →
+                        </a>
+                    <% } %>
+
+
+                    <a href="/products" class="continue-link">
+                        ← Continue Shopping
+                    </a>
+
+
+                    <div class="secure-message">
+                        🔒 Secure shopping with CARTLOOP
+                    </div>
+
+                </aside>
+
+            </div>
+
+        <% } %>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="cart-footer">
+
+        <p>
+            © 2026 CARTLOOP. All Rights Reserved.
+        </p>
+
+    </footer>
+
+</body>
+</html>

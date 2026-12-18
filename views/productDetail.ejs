@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="<%= product.name %> — shop CARTLOOP for thoughtfully selected essentials.">
+    <title><%= product.name %> | CARTLOOP</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body class="product-detail-page">
+    <nav class="navbar">
+        <a class="product-detail-brand" href="/" aria-label="CARTLOOP home">CARTLOOP</a>
+
+        <div class="product-detail-nav">
+            <a href="/">Home</a>
+            <a href="/products">Products</a>
+            <% if (userName) { %>
+                <span class="product-detail-greeting">Hi, <%= userName %></span>
+            <% } else { %>
+                <a href="/login">Login</a>
+            <% } %>
+            <a href="/cart">Cart</a>
+        </div>
+    </nav>
+
+    <main class="product-detail-container">
+        <nav class="product-detail-breadcrumbs" aria-label="Breadcrumb">
+            <a href="/products">Products</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page"><%= product.name %></span>
+        </nav>
+
+        <section class="product-detail-panel">
+            <div class="product-detail-gallery">
+                <span class="product-detail-image-label">CARTLOOP SELECT</span>
+                <img
+                    id="product-main-image"
+                    class="product-detail-image"
+                    src="<%= images[0] || 'https://placehold.co/900x900?text=CARTLOOP' %>"
+                    alt="<%= product.name %>"
+                >
+                <% if (images.length > 1) { %>
+                    <div class="product-detail-thumbnails" role="group" aria-label="More product images">
+                        <% images.forEach((image, index) => { %>
+                            <button
+                                type="button"
+                                class="product-detail-thumbnail <%= index === 0 ? 'is-active' : '' %>"
+                                data-product-thumbnail
+                                data-image-src="<%= image %>"
+                                data-image-alt="<%= product.name %> — image <%= index + 1 %>"
+                                aria-label="Show product image <%= index + 1 %>"
+                                aria-pressed="<%= index === 0 ? 'true' : 'false' %>"
+                            >
+                                <img src="<%= image %>" alt="">
+                            </button>
+                        <% }) %>
+                    </div>
+                <% } %>
+            </div>
+
+            <div class="product-detail-info">
+                <p class="product-detail-category"><%= product.category %></p>
+                <h1><%= product.name %></h1>
+
+                <p class="product-detail-price">₹<%= Number(product.price || 0).toFixed(2) %></p>
+
+                <p class="product-detail-description"><%= product.description %></p>
+
+                <% if (Number(product.stock) > 0) { %>
+                    <p class="product-detail-stock in-stock">
+                        <span aria-hidden="true">●</span>
+                        In stock — <%= product.stock %> available
+                    </p>
+
+                    <form action="/cart/add/<%= product._id %>" method="POST" class="product-detail-actions">
+                        <button type="submit" class="product-detail-add">Add to cart</button>
+                        <a href="/cart" class="product-detail-cart-link">View cart</a>
+                    </form>
+                <% } else { %>
+                    <p class="product-detail-stock out-of-stock">Currently out of stock</p>
+                    <button class="product-detail-add" type="button" disabled>Out of stock</button>
+                <% } %>
+
+                <div class="product-detail-assurance">
+                    <span aria-hidden="true">✓</span>
+                    <p>Secure checkout · Carefully packed · Easy order tracking</p>
+                </div>
+            </div>
+        </section>
+
+        <a href="/products" class="product-detail-back">← Back to all products</a>
+    </main>
+
+    <footer class="cart-footer">
+        <p>© 2026 CARTLOOP. All Rights Reserved.</p>
+    </footer>
+    <script src="/js/script.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | CARTLOOP</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="auth-page">
+    <main class="auth-shell">
+        <section class="auth-card">
+            <a class="auth-brand" href="/" aria-label="CARTLOOP home">CARTLOOP</a>
+
+            <div class="auth-heading">
+                <p class="auth-eyebrow">Join CARTLOOP</p>
+                <h1>Create your account</h1>
+            </div>
+
+            <% if (typeof error !== 'undefined' && error) { %>
+                <p class="auth-error"><%= error %></p>
+            <% } %>
+
+            <form class="auth-form" action="/register" method="POST">
+                <label>
+                    Full name
+                    <input type="text" name="name" placeholder="Your name" autocomplete="name" required>
+                </label>
+
+                <label>
+                    Email address
+                    <input type="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+                </label>
+
+                <label>
+                    Password
+                    <input type="password" name="password" placeholder="Create a password" minlength="8" autocomplete="new-password" required>
+                </label>
+
+                <button type="submit">Create account</button>
+            </form>
+
+            <p class="auth-switch">Already have an account? <a href="/login">Sign in</a></p>
+        </section>
+
+        <aside class="auth-art auth-art-register" aria-hidden="true">
+            <div>
+                <span>Discover more</span>
+                <p>Your next favourite find is waiting.</p>
+            </div>
+        </aside>
+    </main>
+</body>
+</html>

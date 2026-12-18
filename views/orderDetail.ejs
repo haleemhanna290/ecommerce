@@ -1,0 +1,333 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Order Details | CARTLOOP</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body class="order-details-page">
+
+<div class="order-details-container">
+
+    <h1>Order Details</h1>
+
+    <% if (!order) { %>
+
+        <p class="error-message">Order not found.</p>
+
+    <% } else { %>
+
+        <!-- ORDER INFORMATION -->
+
+        <div class="order-info">
+            <p>
+                <strong>Order ID:</strong>
+                <%= order._id %>
+            </p>
+
+            <p>
+                <strong>Order Date:</strong>
+                <%= order.createdAt
+                    ? new Date(order.createdAt).toLocaleDateString()
+                    : 'Not available' %>
+            </p>
+        </div>
+
+        <%
+            const statuses = [
+                'placed',
+                'processing',
+                'shipped',
+                'delivered'
+            ];
+
+            const currentStatus = String(
+                order.status || 'placed'
+            ).toLowerCase();
+
+            const currentStatusIndex =
+                statuses.indexOf(currentStatus);
+
+            const progressPercent = currentStatusIndex < 0
+                ? 0
+                : (currentStatusIndex / (statuses.length - 1)) * 80;
+
+            const history = Array.isArray(order.statusHistory)
+                ? order.statusHistory
+                : [];
+
+            const getStatusDate = (status) => {
+                const record = history.find(
+                    item => item.status === status
+                );
+
+                if (record) return record.updatedAt;
+
+                if (status === 'placed') return order.createdAt;
+
+                return null;
+            };
+        %>
+
+        <!-- ORDER TRACKING -->
+
+        <div class="tracking-section">
+
+            <h2>Track Your Order</h2>
+
+            <p class="current-status">
+                Current Status:
+
+                <% if (currentStatus === 'cancelled') { %>
+
+                    <span class="status-cancelled">
+                        Cancelled
+                    </span>
+
+                <% } else if (currentStatusIndex !== -1) { %>
+
+                    <span class="status-active">
+                        <%= currentStatus.charAt(0).toUpperCase()
+                            + currentStatus.slice(1) %>
+                    </span>
+
+                <% } else { %>
+
+                    <span>Unknown</span>
+
+                <% } %>
+            </p>
+
+            <% if (currentStatus === 'cancelled') { %>
+
+                <div class="cancelled-status">
+                    <div class="cancelled-icon">✕</div>
+
+                    <div>
+                        <h3>Order Cancelled</h3>
+                        <p>This order has been cancelled.</p>
+
+                        <% const cancelledDate =
+                            getStatusDate('cancelled'); %>
+
+                        <% if (cancelledDate) { %>
+                            <small>
+                                <%= new Date(cancelledDate).toLocaleString() %>
+                            </small>
+                        <% } %>
+                    </div>
+                </div>
+
+            <% } else if (currentStatusIndex === -1) { %>
+
+                <p>Order status is unavailable.</p>
+
+            <% } else { %>
+
+                <div class="tracking-timeline">
+
+                    <div
+                        class="tracking-progress"
+                        style="width: <%= progressPercent %>%;"
+                    ></div>
+
+                    <% statuses.forEach((status, index) => {
+
+                        const completed =
+                            index <= currentStatusIndex;
+
+                        const statusDate =
+                            getStatusDate(status);
+
+                    %>
+
+                        <div class="tracking-step
+                            <%= completed ? 'completed' : '' %>
+                            <%= index === currentStatusIndex ? 'current' : '' %>">
+
+                            <div class="tracking-circle">
+
+                                <% if (index < currentStatusIndex) { %>
+
+                                    ✓
+
+                                <% } else { %>
+
+                                    <%= index + 1 %>
+
+                                <% } %>
+
+                            </div>
+
+                            <p>
+                                <%= status.charAt(0).toUpperCase()
+                                    + status.slice(1) %>
+                            </p>
+
+                            <% if (statusDate) { %>
+
+                                <small>
+                                    <%= new Date(statusDate).toLocaleDateString() %>
+                                </small>
+
+                                <small>
+                                    <%= new Date(statusDate).toLocaleTimeString() %>
+                                </small>
+
+                            <% } else { %>
+
+                                <small>Waiting</small>
+
+                            <% } %>
+
+                        </div>
+
+                    <% }); %>
+
+                </div>
+
+            <% } %>
+
+        </div>
+
+        <hr>
+
+        <!-- ORDERED PRODUCTS -->
+
+        <h2>Ordered Products</h2>
+
+        <% if (order.items && order.items.length > 0) { %>
+
+            <% order.items.forEach(item => { %>
+
+                <div class="order-item">
+
+                    <% if (item.image) { %>
+
+                        <img
+                            src="<%= item.image %>"
+                            alt="<%= item.name || 'Product' %>"
+                            class="order-product-image"
+                        >
+
+                    <% } else { %>
+
+                        <div class="no-product-image">
+                            No Image
+                        </div>
+
+                    <% } %>
+
+                    <div class="order-item-info">
+
+                        <h3><%= item.name || 'Product' %></h3>
+
+                        <p>
+                            Price:
+                            ₹<%= Number(item.price || 0).toFixed(2) %>
+                        </p>
+
+                        <p>
+                            Quantity:
+                            <%= item.quantity || 0 %>
+                        </p>
+
+                        <p>
+                            Subtotal:
+                            ₹<%= (
+                                Number(item.price || 0) *
+                                Number(item.quantity || 0)
+                            ).toFixed(2) %>
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <hr>
+
+            <% }); %>
+
+        <% } else { %>
+
+            <p>No products found in this order.</p>
+
+        <% } %>
+
+        <!-- SHIPPING ADDRESS -->
+
+        <h2>Shipping Address</h2>
+
+        <% if (order.shippingAddress) { %>
+
+            <div class="shipping-address">
+
+                <p>
+                    <strong>Name:</strong>
+                    <%= order.shippingAddress.fullName || '' %>
+                </p>
+
+                <p>
+                    <strong>Email:</strong>
+                    <%= order.shippingAddress.email || '' %>
+                </p>
+
+                <p>
+                    <strong>Phone:</strong>
+                    <%= order.shippingAddress.phone || '' %>
+                </p>
+
+                <p>
+                    <strong>Address:</strong>
+                    <%= order.shippingAddress.address || '' %>
+                </p>
+
+                <p>
+                    <strong>City:</strong>
+                    <%= order.shippingAddress.city || '' %>
+                </p>
+
+                <p>
+                    <strong>State:</strong>
+                    <%= order.shippingAddress.state || '' %>
+                </p>
+
+                <p>
+                    <strong>PIN:</strong>
+                    <%= order.shippingAddress.pincode || '' %>
+                </p>
+
+            </div>
+
+        <% } else { %>
+
+            <p>Shipping address is unavailable.</p>
+
+        <% } %>
+
+        <hr>
+
+        <!-- TOTAL AMOUNT -->
+
+        <h2 class="order-total">
+            Total Amount:
+            ₹<%= Number(order.totalAmount || 0).toFixed(2) %>
+        </h2>
+
+    <% } %>
+
+    <!-- BACK BUTTON -->
+
+    <a href="/orders/my-orders" class="back-orders-btn">
+        Back to My Orders
+    </a>
+
+</div>
+
+</body>
+</html>

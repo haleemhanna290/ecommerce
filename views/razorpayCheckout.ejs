@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Razorpay Checkout | CARTLOOP</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="checkout-page">
+    <main class="checkout-container">
+        <section class="delivery-section">
+            <h2>Complete your Razorpay payment</h2>
+            <p>Amount: ₹<%= order.totalAmount.toFixed(2) %></p>
+            <button type="button" class="place-order-btn" id="pay-button">Pay ₹<%= order.totalAmount.toFixed(2) %></button>
+        </section>
+    </main>
+
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script>
+        const options = {
+            key: "<%= razorpayKeyId %>",
+            amount: Math.round(<%= order.totalAmount %> * 100),
+            currency: "INR",
+            name: "CARTLOOP",
+            description: "Order payment",
+            order_id: "<%= razorpayOrderId %>",
+            prefill: {
+                name: "<%= order.shippingAddress.fullName %>",
+                email: "<%= order.shippingAddress.email %>",
+                contact: "<%= order.shippingAddress.phone %>"
+            },
+            handler: async function (response) {
+                const verification = await fetch('/orders/verify-razorpay-payment', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        razorpay_order_id: response.razorpay_order_id,
+                        razorpay_payment_id: response.razorpay_payment_id,
+                        razorpay_signature: response.razorpay_signature,
+                        orderId: "<%= order._id %>"
+                    })
+                });
+
+                if (!verification.ok) {
+                    alert(await verification.text());
+                    return;
+                }
+
+                const result = await verification.json();
+                window.location.href = result.redirectUrl;
+            },
+            theme: {color: "#183b66"}
+        };
+
+        const razorpay = new Razorpay(options);
+        document.getElementById('pay-button').addEventListener('click', () => razorpay.open());
+    </script>
+</body>
+</html>

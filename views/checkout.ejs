@@ -1,0 +1,291 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Checkout | CARTLOOP</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body class="checkout-page">
+
+    <!-- NAVBAR -->
+    <nav class="cart-navbar">
+
+        <a href="/products" class="logo">
+            CART<span>LOOP</span>
+        </a>
+
+        <a href="/cart" class="nav-link">
+            Back to Cart
+        </a>
+
+    </nav>
+
+    <main class="checkout-container">
+
+        <div class="checkout-heading">
+
+            <p>ALMOST THERE!</p>
+
+            <h1>Checkout</h1>
+
+            <span>Complete your delivery details.</span>
+
+        </div>
+
+        <div class="checkout-layout">
+
+            <!-- DELIVERY FORM -->
+            <section class="delivery-section">
+
+                <h2>Delivery Information</h2>
+
+                <form
+                    class="delivery-form"
+                    action="/orders/create-checkout-session"
+                    method="POST"
+                >
+
+                    <div class="form-group">
+
+                        <label for="fullName">Full Name</label>
+
+                        <input
+                            type="text"
+                            id="fullName"
+                            name="fullName"
+                            placeholder="Enter your full name"
+                            autocomplete="name"
+                            required
+                        >
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="email">Email Address</label>
+
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="Enter your email"
+                            autocomplete="email"
+                            required
+                        >
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="phone">Phone Number</label>
+
+                        <input
+                            type="tel"
+                            id="phone"
+                            name="phone"
+                            placeholder="Enter your phone number"
+                            autocomplete="tel"
+                            pattern="[0-9]{10}"
+                            maxlength="10"
+                            required
+                        >
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="address">Delivery Address</label>
+
+                        <textarea
+                            id="address"
+                            name="address"
+                            placeholder="House number, street and area"
+                            rows="3"
+                            autocomplete="street-address"
+                            required
+                        ></textarea>
+
+                    </div>
+
+                    <div class="form-row">
+
+                        <div class="form-group">
+
+                            <label for="city">City</label>
+
+                            <input
+                                type="text"
+                                id="city"
+                                name="city"
+                                placeholder="City"
+                                autocomplete="address-level2"
+                                required
+                            >
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="state">State</label>
+
+                            <input
+                                type="text"
+                                id="state"
+                                name="state"
+                                placeholder="State"
+                                autocomplete="address-level1"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="pincode">PIN Code</label>
+
+                        <input
+                            type="text"
+                            id="pincode"
+                            name="pincode"
+                            placeholder="6-digit PIN code"
+                            pattern="[0-9]{6}"
+                            maxlength="6"
+                            inputmode="numeric"
+                            autocomplete="postal-code"
+                            required
+                        >
+
+                    </div>
+
+                    <div class="form-group payment-method-group">
+                        <label>Payment Method</label>
+
+                        <label class="payment-option">
+                            <input type="radio" name="paymentMethod" value="cod" checked>
+                            <span>
+                                <strong>Cash on Delivery</strong>
+                                <small>Pay when your order arrives</small>
+                            </span>
+                        </label>
+
+                        <label class="payment-option">
+                            <input type="radio" name="paymentMethod" value="razorpay">
+                            <span>
+                                <strong>Pay with Razorpay</strong>
+                                <small>UPI, cards, wallets or net banking</small>
+                            </span>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="place-order-btn" id="place-order-btn">
+                        Place Cash on Delivery Order
+                    </button>
+
+                    <script>
+                        document.querySelectorAll('input[name="paymentMethod"]').forEach((option) => {
+                            option.addEventListener('change', () => {
+                                document.getElementById('place-order-btn').textContent =
+                                    option.value === 'cod'
+                                        ? 'Place Cash on Delivery Order'
+                                        : 'Pay with Razorpay';
+                            });
+                        });
+                    </script>
+
+                </form>
+
+            </section>
+
+            <!-- ORDER SUMMARY -->
+            <aside class="checkout-summary">
+
+                <h2>Your Order</h2>
+
+                <% cart.items.forEach(item => { %>
+
+                    <% if (item.product) { %>
+
+                        <div class="checkout-product">
+
+                            <img
+                                src="<%= item.product.image || 'https://placehold.co/100x100?text=Product' %>"
+                                alt="<%= item.product.name %>"
+                            >
+
+                            <div class="checkout-product-info">
+
+                                <h3>
+                                    <%= item.product.name %>
+                                </h3>
+
+                                <p>
+                                    Qty: <%= item.quantity %>
+                                </p>
+
+                                <strong>
+                                    ₹<%= (item.product.price * item.quantity).toFixed(2) %>
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                    <% } %>
+
+                <% }) %>
+
+                <hr>
+
+                <div class="checkout-total-row">
+
+                    <span>Subtotal</span>
+
+                    <span>₹<%= total.toFixed(2) %></span>
+
+                </div>
+
+                <div class="checkout-total-row">
+
+                    <span>Delivery</span>
+
+                    <span>Free</span>
+
+                </div>
+
+                <hr>
+
+                <div class="checkout-grand-total">
+
+                    <span>Grand Total</span>
+
+                    <strong>₹<%= total.toFixed(2) %></strong>
+
+                </div>
+
+                <p class="checkout-note">
+                    🔒 Your order details are kept secure.
+                </p>
+
+            </aside>
+
+        </div>
+
+    </main>
+
+    <footer class="cart-footer">
+
+        <p>© 2026 CARTLOOP. All Rights Reserved.</p>
+
+    </footer>
+
+</body>
+
+</html>

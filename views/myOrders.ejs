@@ -1,0 +1,125 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Orders | CARTLOOP</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body class="my-orders-page">
+
+    <nav class="cart-navbar">
+
+        <a href="/products" class="logo">
+            CART<span>LOOP</span>
+        </a>
+
+        <a href="/products" class="nav-link">
+            Continue Shopping
+        </a>
+
+    </nav>
+
+    <main class="my-orders-container">
+
+        <div class="my-orders-heading">
+            <p>YOUR PURCHASES</p>
+            <h1>My Orders</h1>
+            <span>View and manage your previous orders.</span>
+        </div>
+
+        <% if (!orders || orders.length === 0) { %>
+
+            <div class="empty-orders">
+
+                <div class="empty-orders-icon">📦</div>
+
+                <h2>No Orders Yet!</h2>
+
+                <p>
+                    You haven't placed any orders.
+                    Start shopping and your orders will appear here.
+                </p>
+
+                <a href="/products" class="shop-now-btn">
+                    Start Shopping
+                </a>
+
+            </div>
+
+        <% } else { %>
+
+            <div class="orders-list">
+
+                <% orders.forEach(order => { %>
+
+                    <div class="order-card">
+
+                        <div class="order-card-header">
+
+                            <div>
+                                <span>ORDER ID</span>
+                                <strong><%= order._id %></strong>
+                            </div>
+
+                            <div class="order-status">
+                                <%= order.status %>
+                            </div>
+
+                        </div>
+
+                        <div class="order-card-body">
+
+                            <div>
+                                <span>Order Date</span>
+                                <strong>
+                                    <%= new Date(order.createdAt).toLocaleDateString('en-IN') %>
+                                </strong>
+                            </div>
+
+                            <div>
+                                <span>Items</span>
+                                <strong>
+                                    <%= order.items.reduce((sum, item) => sum + item.quantity, 0) %>
+                                </strong>
+                            </div>
+
+                            <div>
+                                <span>Total Amount</span>
+                                <strong>
+                                    ₹<%= order.totalAmount.toFixed(2) %>
+                                </strong>
+                            </div>
+
+                        </div>
+
+                        <div class="order-card-footer">
+
+                            <a href="/orders/details/<%= order._id %>"
+                               class="view-order-btn">
+                                View Order Details →
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                <% }) %>
+
+            </div>
+
+        <% } %>
+
+    </main>
+
+    <footer class="cart-footer">
+        <p>© 2026 CARTLOOP. All Rights Reserved.</p>
+    </footer>
+
+</body>
+</html>

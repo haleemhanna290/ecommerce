@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Confirmed | CARTLOOP</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="order-success-page">
+  <nav class="success-navbar" aria-label="Main navigation">
+    <a href="/products" class="logo">CART<span>LOOP</span></a>
+    <a href="/orders/my-orders">My Orders</a>
+  </nav>
+
+  <main class="success-container">
+    <div class="success-icon" aria-hidden="true">✓</div>
+    <p class="success-eyebrow">ORDER CONFIRMED</p>
+    <h1>Thank you, <%= order.shippingAddress.fullName %>!</h1>
+    <p class="success-intro">Your order has been received. A confirmation has been sent to <strong><%= order.shippingAddress.email %></strong>.</p>
+
+    <div class="success-message">
+      <% if (order.paymentMethod === 'cod') { %>
+        Your order is confirmed. Please pay ₹<%= Number(order.totalAmount).toFixed(2) %> in cash when it is delivered.
+      <% } else { %>
+        Your payment is confirmed. We’re preparing your order now.
+      <% } %>
+    </div>
+
+    <section class="success-order-details" aria-labelledby="order-info-title">
+      <h2 id="order-info-title">Order information</h2>
+      <div class="success-info-row">
+        <span>Order number</span>
+        <strong class="order-number"><%= order._id %></strong>
+      </div>
+      <div class="success-info-row">
+        <span>Placed on</span>
+        <strong><%= new Date(order.createdAt).toLocaleString('en-IN') %></strong>
+      </div>
+      <div class="success-info-row">
+        <span>Order status</span>
+        <strong class="status-value"><%= order.status %></strong>
+      </div>
+      <div class="success-info-row">
+        <span>Payment method</span>
+        <strong><%= order.paymentMethod === 'cod' ? 'Cash on Delivery' : (order.paymentMethod === 'razorpay' ? 'Razorpay' : 'Stripe') %></strong>
+      </div>
+      <div class="success-info-row">
+        <span>Payment status</span>
+        <strong><%= order.paymentMethod === 'cod' ? 'Due on delivery' : (order.paymentStatus === 'paid' ? 'Paid' : order.paymentStatus) %></strong>
+      </div>
+    </section>
+
+    <section class="success-order-details success-items" aria-labelledby="items-title">
+      <h2 id="items-title">Items in your order</h2>
+      <% order.items.forEach((item) => { %>
+        <div class="success-item-row">
+          <div class="success-item-meta">
+            <strong><%= item.name %></strong>
+            <span>Qty: <%= item.quantity %> × ₹<%= Number(item.price).toFixed(2) %></span>
+          </div>
+          <strong>₹<%= (Number(item.price) * Number(item.quantity)).toFixed(2) %></strong>
+        </div>
+      <% }) %>
+      <div class="success-total">
+        <span>Total</span>
+        <strong>₹<%= Number(order.totalAmount).toFixed(2) %></strong>
+      </div>
+    </section>
+
+    <section class="delivery-message" aria-labelledby="delivery-title">
+      <span class="delivery-icon" aria-hidden="true">📦</span>
+      <div>
+        <h3 id="delivery-title">Delivering to</h3>
+        <p><%= order.shippingAddress.address %>, <%= order.shippingAddress.city %>, <%= order.shippingAddress.state %> <%= order.shippingAddress.pincode %></p>
+      </div>
+    </section>
+
+    <div class="success-actions">
+      <a href="/orders/details/<%= order._id %>" class="success-btn">View order details</a>
+      <a href="/products" class="success-btn secondary">Continue shopping</a>
+    </div>
+  </main>
+
+  <footer class="success-footer">© 2026 CARTLOOP. All rights reserved.</footer>
+</body>
+</html>

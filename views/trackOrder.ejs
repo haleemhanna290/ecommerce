@@ -1,0 +1,76 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Order | CARTLOOP</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body class="tracking-page">
+
+    <main class="tracking-container">
+
+    <a href="/orders/my-orders" class="tracking-back">← My Orders</a>
+
+        <h1>Track Your Order</h1>
+        <p class="tracking-subtitle">
+            Follow your order journey with CARTLOOP.
+        </p>
+
+        <div class="tracking-card">
+
+            <p>Order ID</p>
+            <h3>#<%= order._id %></h3>
+
+            <div class="tracking-status">
+                <span>Current Status</span>
+                <strong><%= order.status %></strong>
+            </div>
+
+            <div class="tracking-timeline">
+
+                <% const stages = ['placed', 'processing', 'shipped', 'delivered']; %>
+                <% const currentStatus = String(order.status || '').toLowerCase(); %>
+                <% const currentIndex = stages.indexOf(currentStatus); %>
+
+                <% stages.forEach((stage, index) => { %>
+
+                    <div class="tracking-step
+                        <%= currentIndex >= index && currentIndex !== -1 ? 'completed' : '' %>">
+
+                        <div class="tracking-dot">
+                            <%= currentIndex >= index && currentIndex !== -1 ? '✓' : index + 1 %>
+                        </div>
+
+                        <div class="tracking-step-content">
+                            <h3><%= stage.charAt(0).toUpperCase() + stage.slice(1) %></h3>
+
+                            <p>
+                                <% if (currentIndex >= index && currentIndex !== -1) { %>
+                                    Completed
+                                <% } else { %>
+                                    Waiting for update
+                                <% } %>
+                            </p>
+                        </div>
+
+                    </div>
+
+                <% }); %>
+
+                <% if (currentStatus === 'cancelled') { %>
+                    <div class="tracking-cancelled">
+                        This order has been cancelled.
+                    </div>
+                <% } %>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</body>
+</html>
